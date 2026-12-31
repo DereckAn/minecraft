@@ -1,0 +1,35 @@
+name: Test Stardew installer
+
+on:
+  push:
+    branches: [main]
+    paths: ['stardew/**', '.github/workflows/test-stardew.yml']
+  pull_request:
+    paths: ['stardew/**', '.github/workflows/test-stardew.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: 'Windows (PowerShell 5, the one in Windows)', os: windows-latest, shell: powershell }
+          - { name: 'Windows (PowerShell 7)', os: windows-latest, shell: pwsh }
+          - { name: Linux, os: ubuntu-latest, shell: bash }
+          - { name: Mac, os: macos-latest, shell: /bin/bash }
+    steps:
+      # only the stardew folder, because the Minecraft mods are big
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: stardew
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python stardew/test.py ${{ matrix.shell }}

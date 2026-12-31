@@ -6,10 +6,12 @@ here="$(cd "$(dirname "$0")" && pwd)"
 list="$here/mods/list.txt"
 [ -f "$list" ] || { echo "Can't find the mods. The folder \"mods\" must be next to this script."; exit 1; }
 
+command -v unzip >/dev/null || { echo "This needs the program \"unzip\". Install it (for example: sudo apt install unzip) and run this again."; exit 1; }
+
 # 1. the game
 find_game() {
     local steam library
-    for steam in "$HOME/Library/Application Support/Steam" "$HOME/.steam/steam" "$HOME/.local/share/Steam"; do
+    for steam in "$HOME/Library/Application Support/Steam" "$HOME/.steam/steam" "$HOME/.local/share/Steam" "$HOME/.var/app/com.valvesoftware.Steam/.local/share/Steam"; do
         [ -d "$steam/steamapps" ] || continue
         { echo "$steam"; sed -nE 's/^[[:space:]]*"path"[[:space:]]+"(.*)"[[:space:]]*$/\1/p' "$steam/steamapps/libraryfolders.vdf" 2>/dev/null || true; } |
             while IFS= read -r library; do echo "$library/steamapps/common/Stardew Valley"; done
@@ -72,7 +74,8 @@ read_manifest='
     }'
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-find -L "$mods" -iname manifest.json -not -path '*/.*' -exec awk "$read_manifest" {} \; >"$tmp/installed.txt"
+# folders that start with a dot are turned off. Look from inside Mods, because on Linux Steam itself is in one.
+(cd "$mods" && find -L . -iname manifest.json -not -path '*/.*' -exec awk "$read_manifest" {} \;) >"$tmp/installed.txt"
 
 # 5. install what's missing
 tab="$(printf '\t')"

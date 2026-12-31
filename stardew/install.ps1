@@ -60,6 +60,7 @@ function Read-Manifest($path) {
 }
 $have = @{}
 foreach ($file in [IO.Directory]::GetFiles($mods, 'manifest.json', 'AllDirectories')) {
+    if ($file.Substring($mods.Length) -match '[\\/]\.') { continue } # folders that start with a dot are turned off
     $mod = Read-Manifest $file
     if ($mod) { $have[$mod.Id.ToLowerInvariant()] = $mod.Version }
 }
