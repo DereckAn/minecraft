@@ -9,7 +9,7 @@ It never changes or deletes a mod you already have.
 2. Unzip `StardewMods.zip` in your Downloads folder.
 3. Copy the line for your computer, paste it in the terminal and press Enter.
 
-**Mac** (open the app **Terminal**):
+**Mac or Linux** (open the app **Terminal**):
 
 ```bash
 bash ~/Downloads/stardew/install.sh
@@ -35,3 +35,6 @@ python3 pack.py
 ```
 
 The mods belong to their authors, so git ignores `mods/` and the zip. Share them only with your friends, not in a public place.
+
+To test the scripts on this computer, run `python3 test.py`. GitHub also runs it on Windows, Linux and Mac after each change.
+It uses a fake game and fake mods.
