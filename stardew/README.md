@@ -5,17 +5,18 @@ It never changes or deletes a mod you already have.
 
 ## Install the mods
 
-1. Install [SMAPI](https://smapi.io), if you don't have it.
-2. Unzip `StardewMods.zip` in your Downloads folder.
-3. Copy the line for your computer, paste it in the terminal and press Enter.
+The easy way is the line in the [main readme](https://github.com/DereckAn/minecraft#stardew-valley). It gets the mods,
+unzips them and installs them.
 
-**Mac or Linux** (open the app **Terminal**):
+By hand: install [SMAPI](https://smapi.io), unzip `StardewMods.zip` in Downloads, and run the line for your computer.
+
+**Mac or Linux:**
 
 ```bash
 bash ~/Downloads/stardew/install.sh
 ```
 
-**Windows** (open the app **PowerShell**):
+**Windows:**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$HOME\Downloads\stardew\install.ps1"
@@ -28,13 +29,15 @@ incomplete, or a folder that's in the way.
 
 ## For the host
 
-After you change your mods, make a new `StardewMods.zip` and send it to your friends:
+After you change your mods, make the zip again:
 
 ```bash
-python3 pack.py
+python3 ~/Documents/GIT/minecraft/stardew/pack.py && open -R ~/Documents/GIT/minecraft/stardew/StardewMods.zip
 ```
 
-The mods belong to their authors, so git ignores `mods/` and the zip. Share them only with your friends, not in a public place.
+Then upload it to a private place, like Google Drive or Dropbox, share it with "anyone with the link", and send the link to your friends.
+Don't put the link in this repo. The mods belong to their authors and the repo is public, so git also ignores `mods/`
+and the zip.
 
 To test the scripts on this computer, run `python3 test.py`. GitHub also runs it on Windows, Linux and Mac after each change.
 It uses a fake game and fake mods.

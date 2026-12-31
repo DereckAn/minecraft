@@ -1,3 +1,35 @@
+# Mods for my friends
+
+- [Stardew Valley](#stardew-valley)
+- [Minecraft](#minecraft)
+
+# Stardew Valley
+
+Installs the same mods as me. It only adds the ones you're missing, and never changes or deletes yours.
+
+**1.** Install the game with Steam, and then [SMAPI](https://smapi.io).
+
+**2.** Copy the line for your computer, paste it in the terminal and press Enter:
+
+<h3>Windows (app: PowerShell)</h3>
+
+```powershell
+irm https://raw.githubusercontent.com/DereckAn/minecraft/main/stardew/get.ps1 | iex
+```
+
+<h3>Mac and Linux (app: Terminal)</h3>
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/DereckAn/minecraft/main/stardew/get.sh)"
+```
+
+**3.** Paste the link I sent you and press Enter. If you already have `StardewMods.zip` in Downloads, it uses that one and
+doesn't ask.
+
+When I tell you there are new mods, run the same line again. If there's an old `StardewMods.zip` in Downloads, delete it first.
+
+<br/>
+
 # Minecraft
 
 

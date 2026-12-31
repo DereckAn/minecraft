@@ -3,7 +3,9 @@
 
 Usage: python3 test.py [shell]     (on Windows, shell is powershell or pwsh)
 """
-import os, re, shutil, subprocess, sys, tempfile, zipfile
+import os, re, shutil, subprocess, sys, tempfile, threading, zipfile
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,14 +56,18 @@ class Computer:
         (self.steam / "steamapps").mkdir(parents=True)
         self.game = self.steam / "steamapps" / "common" / "Stardew Valley"
 
+    def use_steam(self):
+        """The Windows script asks Windows where Steam is."""
+        if WINDOWS:
+            import winreg
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
+                winreg.SetValueEx(key, "SteamPath", 0, winreg.REG_SZ, self.steam.as_posix().lower())  # how Steam writes it
+
     def install(self, *args, script=None):
         script = script or TMP / "stardew" / ("install.ps1" if WINDOWS else "install.sh")
         if WINDOWS:
             command = [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), *map(str, args)]
-            if CI:  # the script asks Windows where Steam is
-                import winreg
-                with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
-                    winreg.SetValueEx(key, "SteamPath", 0, winreg.REG_SZ, self.steam.as_posix().lower())  # how Steam writes it
+            self.use_steam()
         else:
             command = [SHELL, str(script), *map(str, args)]
         run = subprocess.run(command, env={**os.environ, "HOME": str(self.home)}, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
@@ -143,6 +149,56 @@ check("no game: explains it and stops", (pc.code, pc.output.split("\n")[0]), (1,
 given = TMP / "given" / "Stardew Valley"
 mods = fake_game(given)
 check("game in a folder you choose", pc.install(given), "Done: 4 installed now, 0 already there, 0 to check by hand.")
+
+# the one-line command: finds the zip in Downloads, or downloads it
+def get(pc, link="", answer=""):
+    """Run it like a friend does, from the text of the script."""
+    script = HERE / ("get.ps1" if WINDOWS else "get.sh")
+    if WINDOWS:
+        command = [SHELL, "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", f"iex (Get-Content -Raw '{script}')"]
+    else:
+        command = [SHELL, "-c", script.read_text(encoding="utf-8")]
+    env = {**os.environ, "HOME": str(pc.home), "STARDEW_DOWNLOADS": str(pc.home / "Downloads"), "STARDEW_LINK": link}
+    run = subprocess.run(command, env=env, input=(answer + "\n").encode(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+    pc.output = run.stdout.decode("utf-8", "replace").replace("\r\n", "\n").strip()
+    return pc.output.split("\n")[-1]
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=TMP / "source"))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+site = f"http://127.0.0.1:{server.server_port}"
+ALL = "Done: 4 installed now, 0 already there, 0 to check by hand."
+
+pc = Computer("command")
+mods = fake_game(pc.game)
+pc.use_steam()
+downloads = pc.home / "Downloads"
+write(downloads / "StardewMods (1).zip", "not a zip")
+shutil.copy(TMP / "source" / "StardewMods.zip", downloads / "StardewMods.zip")
+os.utime(downloads / "StardewMods.zip", (1, 1))  # older than the broken one
+check("command: uses the zip in Downloads", get(pc), ALL)
+check("command: same files", files(mods), expected)
+check("command: again", get(pc), "Done: 0 installed now, 4 already there, 0 to check by hand.")
+
+for name, args in {"asks for the link": {"answer": f"{site}/StardewMods.zip"}, "takes the link": {"link": f"{site}/StardewMods.zip"}}.items():
+    shutil.rmtree(mods)
+    shutil.rmtree(downloads, ignore_errors=True)
+    downloads.mkdir()
+    check(f"command: {name}", get(pc, **args), ALL)
+    check(f"command: {name}, same files", files(mods), expected)
+get(pc, link=f"{site}/README.md")
+check("command: a link to something else", "That link didn't give the mods file." in pc.output, True)
+get(pc)
+check("command: no link", "No link. Ask the host for it" in pc.output, True)
+if not WINDOWS:
+    shutil.rmtree(mods)
+    shutil.copytree(TMP / "stardew", downloads / "stardew")
+    check("command: Safari already unzipped it", get(pc), ALL)
 
 alone = TMP / "alone"
 alone.mkdir()
