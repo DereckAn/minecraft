@@ -74,7 +74,8 @@ read_manifest='
     }'
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-find -L "$mods" -iname manifest.json -not -path '*/.*' -exec awk "$read_manifest" {} \; >"$tmp/installed.txt"
+# folders that start with a dot are turned off. Look from inside Mods, because on Linux Steam itself is in one.
+(cd "$mods" && find -L . -iname manifest.json -not -path '*/.*' -exec awk "$read_manifest" {} \;) >"$tmp/installed.txt"
 
 # 5. install what's missing
 tab="$(printf '\t')"

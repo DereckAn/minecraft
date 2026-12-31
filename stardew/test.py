@@ -119,6 +119,11 @@ shutil.rmtree(mods / "Odd")
 check("one missing: only that one", pc.install(), "Done: 1 installed now, 2 already there, 2 to check by hand.")
 check("one missing: the rest didn't change", {k: v for k, v in files(mods).items() if not k.startswith("Odd/")}, {k: v for k, v in before.items() if not k.startswith("Odd/")})
 
+pc = Computer("turned off")
+mods = fake_game(pc.game)
+mod(mods / ".Simple", "Test.Simple")  # SMAPI ignores folders that start with a dot
+check("a mod that's turned off doesn't count", pc.install(), "Done: 4 installed now, 0 already there, 0 to check by hand.")
+
 pc = Computer("other drive")
 library = TMP / "Big Drive" / "Steam Library"
 mods = fake_game(library / "steamapps" / "common" / "Stardew Valley")
